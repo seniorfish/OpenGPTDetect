@@ -1,0 +1,24 @@
+name = "opengptdetect"
+main = "worker.mjs"
+compatibility_date = "2026-09-01"
+workers_dev = true
+preview_urls = false
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[vars]
+# MODAL_ENDPOINT (gateway URL + /ppl) is a Worker secret, not a var.
+LIVE = "true"
+# "off" lifts per-IP/per-session quotas; the daily GPU budget still applies.
+LIMITS = "off"
+
+[[durable_objects.bindings]]
+name = "QUOTA"
+class_name = "Quota"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Quota"]

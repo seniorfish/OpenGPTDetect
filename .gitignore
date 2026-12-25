@@ -31,3 +31,7 @@ ppl_output/
 # Misc
 *.log
 .DS_Store
+# Deployment state
+.wrangler/
+.dev.vars
+*.enc

@@ -3,6 +3,7 @@
 // by the active palette), and cursor position. All document-derived numbers come
 // from useDocMetrics (see the "derived state never enters the store" rule); the
 // remaining facts are read directly from the app/settings stores.
+import { demo } from '../demo.ts'
 import { useI18n } from '@/i18n.ts'
 import { useAppStore } from '@/stores/app.ts'
 import { useSettingsStore } from '@/stores/settings.ts'
@@ -22,10 +23,10 @@ export function StatusBar() {
   const m = useDocMetrics()
 
   const online = health != null
-  const backendLabel = online
+  const backendLabel = demo ? (health?.model ?? t('demo.gateway')) : online
     ? t('statusbar.backendOnline', { model: health!.model || '' })
     : t('statusbar.backendOffline')
-  const backendHint = online
+  const backendHint = demo ? t('demo.gateway') : online
     ? t('statusbar.backendOnlineHint', {
         model: health!.model || '?',
         n_ctx: health!.n_ctx ?? '?',

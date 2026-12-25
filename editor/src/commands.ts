@@ -8,6 +8,7 @@
 // govern active/disabled/visible change, so those selectors are plain booleans
 // rather than functions.
 import type { LucideIcon } from 'lucide-react'
+import { demo } from './demo.ts'
 import { useMemo } from 'react'
 import {
   AlignLeft, ArrowUpToLine, Ban, ChevronDown, ChevronUp, Languages, Maximize,
@@ -158,7 +159,14 @@ export function useCommands(): { groups: typeof COMMAND_GROUPS; commands: Comman
       }
     }))
 
-    return [...base, ...presetCommands]
+    if (demo) {
+      const labels = ['demo.mixed', 'demo.zh', 'demo.aiZh', 'demo.en', 'demo.aiEn'] as const
+      labels.forEach((titleKey, i) => base.push({
+        id: 'sample-' + i, titleKey, keywords: ['sample', '示例'], group: 'run', icon: Quote,
+        disabled: inFlight, run: () => useAppStore.getState().loadSample(i)
+      }))
+    }
+    return [...base.filter(c => !demo || c.id !== 'autoRefresh'), ...presetCommands]
   }, [chunkMode, autoRefresh, inFlight, theme, locale, presets])
 
   return { groups: COMMAND_GROUPS, commands }

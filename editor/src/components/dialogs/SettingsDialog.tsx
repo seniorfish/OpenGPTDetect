@@ -5,6 +5,7 @@
 // goes through `patchSettings`; the app store's settings subscription then
 // fires the matching refresh (editor decoration / fonts / health probe), so no
 // per-field commit hook is needed anymore.
+import { demo } from '../../demo.ts'
 import { useRef, useState } from 'react'
 import { useI18n, type MessageKey } from '@/i18n.ts'
 import { toast } from '@/composables/useToasts.ts'
@@ -128,23 +129,27 @@ export function SettingsDialog() {
 
         <div className="max-h-[65vh] space-y-4 overflow-y-auto pr-1">
           {/* Connection */}
-          <section className="space-y-2">
-            <h3 className="text-xs font-semibold text-muted-foreground">
-              {t('settings.section.connection')}
-            </h3>
-            <FieldRow label={t('modal.settings.backendUrl')}>
-              <Input
-                id="set-url"
-                type="text"
-                defaultValue={settings.serverUrl}
-                placeholder="http://127.0.0.1:8000"
-                onBlur={(e) => onTextCommit(fields[0] as Field & { kind: 'text' }, e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-              />
-            </FieldRow>
-          </section>
+          {!demo && (
+            <>
+              <section className="space-y-2">
+                <h3 className="text-xs font-semibold text-muted-foreground">
+                  {t('settings.section.connection')}
+                </h3>
+                <FieldRow label={t('modal.settings.backendUrl')}>
+                  <Input
+                    id="set-url"
+                    type="text"
+                    defaultValue={settings.serverUrl}
+                    placeholder="http://127.0.0.1:8000"
+                    onBlur={(e) => onTextCommit(fields[0] as Field & { kind: 'text' }, e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+                  />
+                </FieldRow>
+              </section>
 
-          <Separator />
+              <Separator />
+            </>
+          )}
 
           {/* Rendering */}
           <section className="space-y-2">

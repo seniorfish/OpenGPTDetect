@@ -6,6 +6,7 @@
 // `drawTick` (document metrics to re-derive) and `cursorTick` (caret metrics).
 // Components derive the displayed bars/stats from the editor on each tick, so
 // no derived state is mirrored into this store.
+import { demo, demoApi, examples } from '../demo.ts'
 import { create } from 'zustand'
 import { createEditor, type EditorApi } from '../editor.ts'
 import { createApi, createFetchTransport } from '@opengptdetect/core'
@@ -32,6 +33,7 @@ export interface AppStore {
   editor: EditorApi | null
 
   // Lifecycle
+  loadSample: (index: number) => void
   initEditor: (parent: HTMLElement) => void
   destroyEditor: () => void
   startHealthPolling: () => void
@@ -56,7 +58,9 @@ export interface AppStore {
   documentText: () => string
 }
 
-const api = createApi(createFetchTransport(), () => useSettingsStore.getState().settings.serverUrl)
+const api = demo
+  ? demoApi()
+  : createApi(createFetchTransport(), () => useSettingsStore.getState().settings.serverUrl)
 
 // Module-scoped (non-store) handles for side-effect lifecycles.
 let healthPollTimer: ReturnType<typeof setInterval> | null = null
@@ -86,7 +90,7 @@ export const useAppStore = create<AppStore>((set, get) => {
     // Idempotent: drop any previous timer before installing a fresh one.
     if (healthPollTimer != null) clearInterval(healthPollTimer)
     void checkHealth()
-    healthPollTimer = setInterval(() => void checkHealth(), 15000)
+    if (!demo) healthPollTimer = setInterval(() => void checkHealth(), 15000)
   }
 
   function stopHealthPolling(): void {
@@ -102,16 +106,17 @@ export const useAppStore = create<AppStore>((set, get) => {
   }, 800)
 
   async function analyze(manual = false): Promise<void> {
+    if (demo && !manual) return
     const editor = get().editor
     if (!editor) return
-    const { settings } = useSettingsStore.getState()
     const text = editor.view.state.doc.toString()
     if (!text.trim()) {
       if (manual) toast(t('toast.textEmpty'), 'warn')
       return
     }
-    if (text.length > get().maxChars) {
-      if (manual) toast(t('toast.textTooLong', { len: text.length, max: get().maxChars }), 'warn')
+    const length = demo ? [...text].length : text.length
+    if (length > get().maxChars) {
+      if (manual) toast(t('toast.textTooLong', { len: length, max: get().maxChars }), 'warn')
       return
     }
     if (get().inFlight) {
@@ -139,10 +144,24 @@ export const useAppStore = create<AppStore>((set, get) => {
       // New tokens landed in the editor: nudge the draw/cursor ticks so derived
       // status bars (avg NLL, coverage) re-compute.
       bumpDraw()
-      if (get().health == null) void checkHealth()
+      if (!demo && get().health == null) void checkHealth()
     } catch (err) {
       const maybe = err as { status?: number; message?: string } | null
-      if (maybe?.status) {
+      if (demo) {
+        const key =
+          maybe?.status === 429
+            ? 'demo.limit'
+            : maybe?.status === 400
+              ? 'demo.length'
+              : maybe?.status === 403
+                ? 'demo.verify'
+                : maybe?.status === 503
+                  ? 'demo.backend'
+                  : maybe?.status === 413
+                    ? 'demo.payload'
+                    : 'demo.failure'
+        toast(t(key), 'error')
+      } else if (maybe?.status) {
         toast(t('toast.analyzeFailed', { msg: maybe.message ?? '' }), 'error')
       } else {
         toast(t('toast.noBackend', { url: useSettingsStore.getState().settings.serverUrl }), 'error')
@@ -194,6 +213,16 @@ export const useAppStore = create<AppStore>((set, get) => {
   }
 
   // ---------- Editor lifecycle ----------
+  function loadSample(index: number): void {
+    const editor = get().editor
+    const sample = examples[index]
+    if (!editor || !sample || get().inFlight) return
+    const view = editor.view
+    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: sample.text } })
+    get().clearIgnores()
+    void get().analyze(true)
+  }
+
   function initEditor(parent: HTMLElement): void {
     const editor = createEditor(
       parent,
@@ -210,6 +239,7 @@ export const useAppStore = create<AppStore>((set, get) => {
       () => useSettingsStore.getState().settings
     )
     set({ editor })
+    if (demo) loadSample(0)
     bumpDraw()
 
     // React to setting changes in one place: refresh the editor's decoration or
@@ -251,7 +281,7 @@ export const useAppStore = create<AppStore>((set, get) => {
     health: null,
     elapsedMs: null,
     tokenCount: null,
-    maxChars: 2200,
+    maxChars: demo ? 2000 : 2200,
     inFlight: false,
     pendingAnalyze: false,
     ignoreCount: 0,
@@ -260,6 +290,7 @@ export const useAppStore = create<AppStore>((set, get) => {
     cursorTick: 0,
     editor: null,
 
+    loadSample,
     initEditor,
     destroyEditor,
     startHealthPolling,

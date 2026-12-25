@@ -174,5 +174,20 @@
   "tooltip.sentence": "句子",
   "tooltip.paragraph": "段落",
   "tooltip.selection": "选区（{chars} 字符）",
-  "tooltip.ignoreSelection": "忽略选区"
+  "tooltip.ignoreSelection": "忽略选区",
+
+  "demo.gateway": "云端演示 · 本页只检查网关连接，分析时才启动模型。",
+  "demo.notice": "在线演示 · 示例已预计算。分析其他文本会将全文发送至云端，请勿提交敏感内容。颜色仅供参考。",
+  "demo.busy": "正在验证并分析，首次启动云端模型可能需要等待…",
+  "demo.limit": "已达到在线演示的用量上限，请稍后再试。",
+  "demo.length": "请将文本控制在 2000 字符以内、2–2048 个 Token 之间。",
+  "demo.verify": "人机验证未通过。请稍后重试，必要时允许 challenges.cloudflare.com。",
+  "demo.backend": "云端推理服务暂不可用或正在启动，请稍后重试。",
+  "demo.payload": "请求内容超出允许大小，请缩短文本后重试。",
+  "demo.failure": "验证或云端分析失败，请稍后重试。",
+  "demo.mixed": "陋室铭 + AI 续写",
+  "demo.zh": "刘禹锡",
+  "demo.aiZh": "中文 AI",
+  "demo.en": "简·奥斯汀",
+  "demo.aiEn": "英文 AI"
 }

@@ -174,5 +174,20 @@
   "tooltip.sentence": "Sentence",
   "tooltip.paragraph": "Paragraph",
   "tooltip.selection": "Selection ({chars} chars)",
-  "tooltip.ignoreSelection": "Ignore selection"
+  "tooltip.ignoreSelection": "Ignore selection",
+
+  "demo.gateway": "Cloud demo · The page checks the gateway. The model starts on demand.",
+  "demo.notice": "Online demo · Samples are precomputed. Analyzing other text sends it to the cloud. Avoid sensitive data. Colors are indicative only.",
+  "demo.busy": "Verifying and analyzing. The cloud model may take a moment to start…",
+  "demo.limit": "The demo usage limit has been reached. Please try again later.",
+  "demo.length": "Keep the text within 2,000 characters and 2–2048 tokens.",
+  "demo.verify": "Human verification failed. Retry, and allow challenges.cloudflare.com if prompted.",
+  "demo.backend": "Cloud inference is unavailable or starting. Please retry shortly.",
+  "demo.payload": "Request is too large. Shorten the text and retry.",
+  "demo.failure": "Verification or cloud analysis failed. Please retry.",
+  "demo.mixed": "Liu + AI",
+  "demo.zh": "Liu Yuxi",
+  "demo.aiZh": "Chinese AI",
+  "demo.en": "Jane Austen",
+  "demo.aiEn": "English AI"
 }

@@ -11,6 +11,7 @@ import {
   Check, Languages, ListFilter, Loader2, Moon, Palette, Play, Search, Sun, Trash2
 } from 'lucide-react'
 import { useI18n } from '@/i18n.ts'
+import { demo } from '../demo.ts'
 import { useAppStore } from '@/stores/app.ts'
 import { usePresetsStore } from '@/stores/presets.ts'
 import { useSettingsStore } from '@/stores/settings.ts'
@@ -305,10 +306,10 @@ export function AppHeader({ onOpenPalette }: AppHeaderProps) {
         <Separator orientation="vertical" className="mx-1 h-5" />
 
         {/* Auto-refresh next to the primary action */}
-        <label className="flex cursor-pointer select-none items-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground">
+        {!demo && <label className="flex cursor-pointer select-none items-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground">
           <Switch checked={autoRefresh} onCheckedChange={() => useSettingsStore.getState().toggleAutoRefresh()} />
           <span>{t('toolbar.autoRefresh')}</span>
-        </label>
+        </label>}
 
         {/* Primary action */}
         <Button
